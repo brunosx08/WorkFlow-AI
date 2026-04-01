@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WorkFlow AI — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-page">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">◈</span>
+      <span>WorkFlow <strong>AI</strong></span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="overview" onclick="switchSection('overview', this)">
+        <span class="nav-icon">▦</span> Visão Geral
+      </a>
+      <a href="#" class="nav-item" data-section="sales" onclick="switchSection('sales', this)">
+        <span class="nav-icon">💰</span> Vendas
+      </a>
+      <a href="#" class="nav-item" data-section="clients" onclick="switchSection('clients', this)">
+        <span class="nav-icon">👥</span> Clientes
+      </a>
+      <a href="#" class="nav-item" data-section="tasks" onclick="switchSection('tasks', this)">
+        <span class="nav-icon">✅</span> Tarefas
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">U</div>
+        <div class="user-details">
+          <span class="user-email" id="sidebar-email">carregando...</span>
+          <span class="user-role">Administrador</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logoutUser()" title="Sair">⏻</button>
+    </div>
+  </aside>
+
+  <!-- MOBILE HEADER -->
+  <header class="mobile-header">
+    <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="nav-logo">
+      <span class="logo-icon">◈</span>
+      <span>WorkFlow <strong>AI</strong></span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ======= SEÇÃO: VISÃO GERAL ======= -->
+    <section id="section-overview" class="content-section active">
+      <div class="section-header">
+        <div>
+          <h1>Olá, <span id="welcome-name">usuário</span>! 👋</h1>
+          <p class="section-sub">Aqui está um resumo do seu negócio hoje.</p>
+        </div>
+        <div class="header-date" id="current-date"></div>
+      </div>
+
+      <!-- CARDS DE RESUMO -->
+      <div class="stats-grid">
+        <div class="stat-card stat-sales">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <span class="stat-label">Total de Vendas</span>
+            <span class="stat-value" id="total-sales">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="stat-card stat-clients">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <span class="stat-label">Clientes</span>
+            <span class="stat-value" id="total-clients">0</span>
+          </div>
+        </div>
+        <div class="stat-card stat-tasks">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <span class="stat-label">Tarefas</span>
+            <span class="stat-value" id="total-tasks">0</span>
+          </div>
+        </div>
+        <div class="stat-card stat-done">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-info">
+            <span class="stat-label">Concluídas</span>
+            <span class="stat-value" id="done-tasks">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRÁFICO DE VENDAS -->
+      <div class="chart-container">
+        <div class="chart-header">
+          <h3>Vendas por dia</h3>
+          <span class="chart-sub">Últimos 7 registros</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="salesChart"></canvas>
+        </div>
+      </div>
+
+      <!-- ATIVIDADE RECENTE -->
+      <div class="recent-grid">
+        <div class="recent-card">
+          <h4>Últimas Vendas</h4>
+          <div id="recent-sales-list" class="mini-list">
+            <p class="empty-msg">Nenhuma venda ainda.</p>
+          </div>
+        </div>
+        <div class="recent-card">
+          <h4>Tarefas Pendentes</h4>
+          <div id="recent-tasks-list" class="mini-list">
+            <p class="empty-msg">Nenhuma tarefa pendente.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= SEÇÃO: VENDAS ======= -->
+    <section id="section-sales" class="content-section">
+      <div class="section-header">
+        <div>
+          <h1>Vendas</h1>
+          <p class="section-sub">Registre e acompanhe todas as suas vendas.</p>
+        </div>
+      </div>
+
+      <!-- FORMULÁRIO DE VENDA -->
+      <div class="form-card">
+        <h3>Nova Venda</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Descrição</label>
+            <input type="text" id="sale-description" class="form-input" placeholder="Ex: Venda de produto X" />
+          </div>
+          <div class="form-group">
+            <label>Valor (R$)</label>
+            <input type="number" id="sale-value" class="form-input" placeholder="0,00" step="0.01" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Data</label>
+            <input type="date" id="sale-date" class="form-input" />
+          </div>
+          <div class="form-group form-group--btn">
+            <button class="btn btn-primary" onclick="addSale()">+ Adicionar</button>
+          </div>
+        </div>
+        <div id="sale-error" class="form-error hidden"></div>
+      </div>
+
+      <!-- LISTA DE VENDAS -->
+      <div class="list-card">
+        <div class="list-header">
+          <h3>Histórico de Vendas</h3>
+          <span class="list-count" id="sales-count">0 registros</span>
+        </div>
+        <div id="sales-list" class="data-list">
+          <p class="empty-msg">Nenhuma venda registrada ainda. Adicione sua primeira venda acima.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= SEÇÃO: CLIENTES ======= -->
+    <section id="section-clients" class="content-section">
+      <div class="section-header">
+        <div>
+          <h1>Clientes</h1>
+          <p class="section-sub">Gerencie sua base de clientes.</p>
+        </div>
+      </div>
+
+      <!-- FORMULÁRIO DE CLIENTE -->
+      <div class="form-card">
+        <h3>Novo Cliente</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome completo</label>
+            <input type="text" id="client-name" class="form-input" placeholder="Ex: João da Silva" />
+          </div>
+          <div class="form-group">
+            <label>Contato (telefone ou e-mail)</label>
+            <input type="text" id="client-contact" class="form-input" placeholder="(11) 99999-9999" />
+          </div>
+          <div class="form-group form-group--btn">
+            <button class="btn btn-primary" onclick="addClient()">+ Adicionar</button>
+          </div>
+        </div>
+        <div id="client-error" class="form-error hidden"></div>
+      </div>
+
+      <!-- LISTA DE CLIENTES -->
+      <div class="list-card">
+        <div class="list-header">
+          <h3>Base de Clientes</h3>
+          <span class="list-count" id="clients-count">0 clientes</span>
+        </div>
+        <div id="clients-list" class="data-list clients-grid">
+          <p class="empty-msg">Nenhum cliente cadastrado ainda. Adicione seu primeiro cliente acima.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= SEÇÃO: TAREFAS ======= -->
+    <section id="section-tasks" class="content-section">
+      <div class="section-header">
+        <div>
+          <h1>Tarefas</h1>
+          <p class="section-sub">Organize o que precisa ser feito.</p>
+        </div>
+      </div>
+
+      <!-- FORMULÁRIO DE TAREFA -->
+      <div class="form-card">
+        <h3>Nova Tarefa</h3>
+        <div class="form-row">
+          <div class="form-group" style="flex:2">
+            <label>Descrição da tarefa</label>
+            <input type="text" id="task-description" class="form-input" placeholder="Ex: Ligar para fornecedor X" />
+          </div>
+          <div class="form-group">
+            <label>Prioridade</label>
+            <select id="task-priority" class="form-input">
+              <option value="normal">Normal</option>
+              <option value="alta">Alta</option>
+              <option value="baixa">Baixa</option>
+            </select>
+          </div>
+          <div class="form-group form-group--btn">
+            <button class="btn btn-primary" onclick="addTask()">+ Adicionar</button>
+          </div>
+        </div>
+        <div id="task-error" class="form-error hidden"></div>
+      </div>
+
+      <!-- FILTROS DE TAREFAS -->
+      <div class="task-filters">
+        <button class="filter-btn active" onclick="filterTasks('all', this)">Todas</button>
+        <button class="filter-btn" onclick="filterTasks('pending', this)">Pendentes</button>
+        <button class="filter-btn" onclick="filterTasks('done', this)">Concluídas</button>
+      </div>
+
+      <!-- LISTA DE TAREFAS -->
+      <div class="list-card">
+        <div class="list-header">
+          <h3>Minhas Tarefas</h3>
+          <span class="list-count" id="tasks-count">0 tarefas</span>
+        </div>
+        <div id="tasks-list" class="data-list">
+          <p class="empty-msg">Nenhuma tarefa ainda. Adicione sua primeira tarefa acima.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- OVERLAY MOBILE -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Firebase SDK -->
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+  <script type="module" src="js/sales.js"></script>
+  <script type="module" src="js/clients.js"></script>
+  <script type="module" src="js/tasks.js"></script>
+  <script type="module" src="js/charts.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
